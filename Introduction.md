@@ -1,7 +1,7 @@
 # What is Armature
 ![Armature Logo](https://drive.google.com/uc?export=view&id=1iQz6thpspNQTU1YC8o8aPDO94qAon2mj)
 
-**Armature is a lightweight and extremely easy extensible dependency injection framework for .NET.
+**Armature** is a lightweight and extremely easy extensible dependency injection framework for .NET.
 
 ## History of Armature
 Armature was created as a response to the limitations of existing tools at the time. In the early days of .NET development, options for dependency injection were limited. Only MS Object Builder and abandoned Spring .NET framework were available. Later frameworks, such as Autofac, were still in their infancy and lacked key features such as arguments autowiring.
