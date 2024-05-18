@@ -1,1 +1,0 @@
-Lightweight and extremely easy extensible dependency injection framework for your .NEt project.
