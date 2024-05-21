@@ -5,19 +5,19 @@ Armature's Tuner concept provides a powerful and intuitive way to customize the 
 
 Armature offers a hierarchy of tuner interfaces, each catering to a specific aspect of dependency injection customization:
 
-`ISubjectTuner`: The base interface for tuning the behavior of units within a specific context. It allows you to target specific types or groups of types for customization.
+`ISubjectTuner`: specifies what to tune
 
-`IBuildingTuner<T>`: Specializes in building units of a particular type (T). It provides methods for defining how the unit should be created, whether through reflection, factory methods, or other means.
+`IBuildingTuner<T>`: tunes what exactly should be built when object of type `T` is required.
 
-`ICreationTuner`: Focuses on the creation aspect of a unit, offering options to choose the creation strategy (e.g., by default, by reflection).
+`ICreationTuner`: focuses on the creation aspect of a unit, offering options to choose the creation strategy (e.g., by default, by reflection).
 
-`ISettingTuner`: Deals with broader settings for a unit, such as its lifetime scope (e.g., singleton).
-
-`IContextTuner`: Allows you to modify the behavior of dependencies that are built within a specific context (e.g., when a particular type is being built).
+`IContextTuner`: allows you to modify the behavior of dependencies that are built within a specific context (e.g., when a particular type is being built).
 
 `IDependencyTuner<T>`: Used to tune how dependencies are injected into a unit. This includes specifying which constructor parameters or properties should be injected, and how those dependencies should be resolved.
 
 `IAllTuner`: A special tuner that applies to all units, regardless of their type or context.
+
+and so on...
 
 ## Examples
 
@@ -31,11 +31,25 @@ builder
   .AsSingleton();                                                   // Make the created Foo instances singletons
 
 ```
-As you can see the methods provided by the various tuner interfaces in Armature are designed to be self-explanatory, with their names clearly indicating their purpose and effect. This makes the API intuitive and easy to use, reducing the need for extensive documentation. For a comprehensive list of available methods and their parameters, please see the code, tests, and xml doc.
+As you can see the methods provided by the various tuner interfaces in Armature are designed to be self-explanatory, with their names clearly indicating their purpose and effect. This makes the API intuitive and easy to use, reducing the need for extensive documentation. 
+
+For a comprehensive list of available methods and their parameters, please see the code, tests, and xml doc.
 
 A few more examples:
 ```
 builder.TreatOpenGeneric(typeof(Base<>)).AsCreated(typeof(Child<>));
 
-builder.TreatInheritorsOf<Base<int>>().UsingArguments(ForParameter.Named("id").UseFactoryMethod(buildSession => {...})); 
+builder.TreatInheritorsOf<Base<int>>().Using(Constructor.Parameterless()); 
+```
+Armature provides following options to specify, but you can easily write your own of any complexity
+```
+Constructor
+  WithMaxParametersCount() : IInjectionPointSideTuner
+  MarkedWithInjectAttribute(object? injectionPointTag) : IInjectionPointSideTuner
+Parameterless() : IInjectionPointSideTuner
+WithParameters<T1>() : IInjectionPointSideTuner
+WithParameters<T1,T2>() : IInjectionPointSideTuner
+WithParameters<T1,T2,T3>() : IInjectionPointSideTuner
+WithParameters<T1,T2,T3,T4>() : IInjectionPointSideTuner
+WithParameters(params Type[] parameterTypes) : IInjectionPointSideTuner
 ```
