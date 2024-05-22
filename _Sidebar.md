@@ -4,6 +4,6 @@
 
 [Armature: the DSL over Armature.Core](https://github.com/Ed-Pavlov/Armature/wiki/Armature-the-DSL-over-Armature.Core)
 
-[One Process to Rule Them All. Armature's Universal Dependency Resolution](https://github.com/Ed-Pavlov/Armature/wiki/One-Process-to-Rule-Them-All.-Armature's-Universal-Dependency-Resolution.md)
+[One Process to Rule Them All. Armature's Universal Dependency Resolution](https://github.com/Ed-Pavlov/Armature/wiki/One-Process-to-Rule-Them-All.-Armature's-Universal-Dependency-Resolution)
 
-[Logging](https://github.com/Ed-Pavlov/Armature/wiki/Logging.md)
+[Logging](https://github.com/Ed-Pavlov/Armature/wiki/Logging)
