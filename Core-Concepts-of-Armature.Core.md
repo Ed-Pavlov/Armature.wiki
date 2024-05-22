@@ -21,9 +21,13 @@ Different build stacks provide context for how the same unit might be built diff
 
 **Build Session**: the central orchestrator of the build process. It maintains the context of the build, executes the necessary build actions based on the build stack patterns, and manages the resulting built units.
 
+**Builder**: serves as a convenient container for grouping and managing the various components needed for the dependency injection process. It provides a simplified interface for configuring and executing build operations, streamlining the creation of complex object graphs.
+
+**Tag**: distinguishing Units with additional metadata.
+
 These interconnected concepts work together to create a powerful and adaptable dependency injection framework, allowing for precise control and customization of object creation and management.
 
-Now, let's delve into most complex concepts in detail. For our examples, we'll use the instantiation of a class instance and its dependencies.
+Now, let's delve into the most complex concepts in detail. For our examples, we'll use the instantiation of a class instance and its dependencies.
 
 # Build Stack
 A Build Stack in Armature.Core is a dynamic, ordered sequence of Units representing the current path of dependency resolution. It serves as a contextual snapshot of the build process, guiding how Armature should create and assemble objects.
@@ -73,7 +77,7 @@ IfFirstUnit is IBar
 
 Pattern 2:
 IfFirstUnit is IBar
-  SkipTillUnit is QuxImpl: call Build Action create OtherBar 
+  SkipTillUnit is QuxImpl: call Build Action create OtherBar
 ```
 Pattern 1:
 
@@ -87,55 +91,43 @@ The first condition, `IfFirstUnit is IBar` is met.
 However, the child node `SkipTillUnit is QuxImpl` fails to find a match in the build stack.
 As a result, this pattern does not match the build stack and does not return any Build Action.
 
-## Build Stack Pattern Trees and Tries
+## Build Stack Pattern Trees
 As demonstrated in the previous example, multiple Build Stack Patterns can share common initial conditions. This presents an opportunity for optimization by merging these patterns into a tree structure.
 
-Consider the previous example:
+Let's take the previous example.
+These two sequences can be merged into a single tree where the common `IfFirstUnit is IBar` condition forms the root node. This tree structure not only reduces redundancy but also enables efficient traversal during pattern matching.
 ```
 IfFirstUnit is IBar
   SkipTillUnit is FooImpl
      IfFirstUnit is IFoo: call Build Action create BarImpl
-  SkipTillUnit is QuxImpl: call Build Action create OtherBar 
+  SkipTillUnit is QuxImpl: call Build Action create OtherBar
 ```
-
-These two sequences can be merged into a single tree where the common `IfFirstUnit is IBar` condition forms the root node. This tree structure not only reduces redundancy but also enables efficient traversal during pattern matching.
 
 Armature maintains a collection of such trees, to store and organize all the rules for building units. When a build request is made, Armature traverses these trees, starting from the root, and evaluates the conditions at each node against the current build stack.
 
-# Build Actions: The Workhorses of Dependency Injection
+# Build Actions: The Workhorses of Building a Unit
 In Armature.Core, Build Actions are the fundamental units of work that perform the actual construction and configuration of objects during the dependency injection process. They encapsulate the specific steps needed to create, inject dependencies into, and finalize the desired object.
 
 ## The IBuildAction Interface
-The IBuildAction interface defines the contract for all build actions. It consists of two primary methods:
+The IBuildAction interface defines the contract for all build actions. It consists of two methods:
 
 `Process(IBuildSession buildSession)`: this method is called during the main build phase to perform the core actions required to create or modify the target unit. For example, a build action might instantiate a new object, inject its dependencies, or set its properties.
+
 `PostProcess(IBuildSession buildSession)`: this method is called after the main build phase, allowing for finalization or post-processing of the unit. This might involve tasks such as registering the unit with a container, subscribing it to events, or performing any other necessary cleanup.
 
-## What Build Actions do
-Armature.Core provides a variety of built-in build actions to cover common dependency injection scenarios, including:
-
-`CreateByReflectionBuildAction`: Creates a new instance of a type using reflection.
-`CreateWithFactoryMethodBuildAction`: Creates a new instance using a specified factory method.
-`InjectDependenciesIntoProperties`: Injects a dependency into a property.
-`RedirectToBuildAction`: Redirects the build process to another unit, e.g. requesting of `IFoo` will be redirecting to requestion of `FooImpl`.
-`SingletonBuildAction`: Ensures that only a single instance of a unit is created.
-
-## Custom Build Actions
-Developers can easily create their own build actions by implementing the IBuildAction interface. This allows for tailoring the build process to specific application requirements and integrating with other frameworks or libraries.
-
 # Build Session: Orchestrating the Build Process
-The Build Session is the central conductor of the dependency injection process in Armature.Core. It serves as a contextual container, encapsulating the state and logic required to construct a requested unit and its dependencies.
+The Build Session is the central conductor of the building a Unit process in Armature.Core. It serves as a contextual container, encapsulating the state and logic required to construct a requested unit and its dependencies.
 
-* stores the current build stack, which tracks the chain of dependencies being resolved. It also holds any relevant configuration settings or parameters for the build process.
-* utilizes the build stack and the provided build stack pattern trees to identify the appropriate build actions for constructing the requested unit.
-* orchestrates the execution of the gathered build actions in the defined build stages.
+* It stores the current build stack, which tracks the chain of dependencies being resolved. It also holds any relevant configuration settings or parameters for the build process.
+* It uses the build stack and the provided build stack pattern trees to identify the appropriate build actions for constructing the requested unit.
+* It orchestrates the execution of the gathered build actions in the defined build stages.
 
 # Build Stage
 The execution order of found Build Actions is determined by their assigned build stage. The `Process` method of each build action is executed in the order of the Build Stages. Afterward, the `PostProcess` method of each Build Action is executed in reverse order.
 
-Example
-Build Stages
-`Cache ⇒ Initialize ⇒ Create`
+**Example**
+
+Build Stages: `Cache ⇒ Initialize ⇒ Create`
 
 Build a Unit: first call
 ```
@@ -151,12 +143,11 @@ Build a Unit: second call
 CacheBuildAction.Process ⇏ further Build Actions are not called, due to result is alredy set
 returns cached instance
 
-CacheBuildAction.PostProcess 
+CacheBuildAction.PostProcess
    does nothing
 
 ```
-
-# Alltogether
+# Building a Unit Altogether
 
 ```
 B ⇒ u ⇒ i ⇒ l ⇒ d ⇒ S ⇒ t ⇒ a ⇒ c ⇒ k
@@ -171,3 +162,59 @@ B ⇒ u ⇒ i ⇒ l ⇒ d ⇒ S ⇒ t ⇒ a ⇒ c ⇒ k
  Process    ⇒    Process    ⇒    Process    ⇒ Process |
 PostProcess ⇐ PostProcess ⇐ PostProcess ⇐ PostProcess ↵
 ```
+
+# Builder
+A Builder encapsulates the following key elements:
+
+* Build Stack Pattern Tree: This is the heart of the configuration, containing the rules and patterns that determine how dependencies are resolved and injected.
+* Build Stages: This defines the sequence of phases in the build process, ensuring that each action is performed at the appropriate time.
+* Parent Builders (Optional): If the builder cannot fulfill a dependency request, it delegates it to parent builders, enabling hierarchical dependency resolution.
+
+## Creating and Configuring a Builder
+
+```
+var builder = new Builder("Global scope container", BuildStage.Cache, BuildStage.Initialize, BuildStage.Create);
+builder.Treat<IFoo>().AsCreated<FooImpl>()
+builder.Treat<BarImpl>().AsIs();
+```
+
+## Building Units
+Once configured, the builder can be used to build units:
+
+```
+var foo = builder.BuildUnit(new UnitId(typeof(IFoo)));
+
+var collecion = builder.BuildAllUnits(new UnitId(typeof(IEnumerable<MyItem>)));
+```
+
+## Parent Builders
+If a builder cannot resolve a dependency, it can delegate the task to its parent builders. This allows for complex dependency graphs where different layers of tiers of the application may be configured with different builders.
+
+```
+var globalScope = new Builder("Global scope", ...);
+...
+var dalScope = new Builder("Dal scope", ..., globalScope);
+
+```
+
+## Multiple Parent Builders
+It's allowed to have more then one parent builder. When a builder has multiple parent builders, it will try to resolve a dependency by querying each parent in the order they were specified during the builder's creation. If one parent builder cannot resolve the dependency, the next parent is consulted, and so on.
+
+```
+var globalScope = new Builder("Global scope", ...);
+var dalScope = new Builder("Dal scope", ..., globalScope);
+var guiGlobalScope = new Builder("GUI global scope", ..., globalScope);
+...
+var acmeViewScope = new Builder("Acme view scope", ..., dalScope, guiGlobalScope);
+```
+
+# Tag
+In Armature, a Tag is an optional piece of metadata that can be associated with a UnitId to further differentiate units within the dependency injection process. While the Kind of a UnitId (typically its type or interface) is the primary means of identification, Tags provide an additional layer of specificity.
+
+Let's get away for a moment from the fact that Armature.Core is a universal mechanism for building everything, and consider the purpose of tags on the example of a classic dependency injection.
+
+## Why Use Tags?
+Tags are particularly useful in scenarios where you need to distinguish between multiple implementations of the same interface or type. For example, you might have two different implementations of a logging interface, one for development and one for production. By assigning different tags to these implementations, you can easily instruct Armature to inject the appropriate one based on the current environment.
+
+## How Tags Work
+A Tag can be any object. It is stored as part of the UnitId struct, alongside the Kind. When resolving dependencies, Armature considers both the Kind and the Tag to determine the most suitable unit to inject.

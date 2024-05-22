@@ -25,5 +25,5 @@ Building upon the solid foundation of Armature.Core, this assembly introduces a 
 
  Contains entities that can be used in "client" code, which is serviced by the Armature framework but should not have direct access to its full capabilities.
 
-# Philosophy of Armature
+# Extensibility
 Armature is designed with a philosophy of extensibility and customization. It empowers developers to tailor the framework to their specific needs directly within their application code, without requiring modifications to the library itself and releasing new versions. This flexibility allows for seamless integration and adaptation to evolving project requirements.
