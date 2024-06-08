@@ -3,7 +3,7 @@
 * [Core Concepts of Armature.Core](https://github.com/Ed-Pavlov/Armature/wiki/Core-Concepts-of-Armature.Core)
 
 * [Armature: the DSL over Armature.Core](https://github.com/Ed-Pavlov/Armature/wiki/Armature-the-DSL-over-Armature.Core)
-  - [# Side Tuners: Fine-Grained Control Over Dependency Injection](https://github.com/Ed-Pavlov/Armature/wiki/Side-Tuners.-Fine-Grained-Control-Over-Dependency-Injection.md)
+  - [# Side Tuners: Fine-Grained Control Over Dependency Injection](https://github.com/Ed-Pavlov/Armature/wiki/Side-Tuners-Fine-Grained-Control-Over-Dependency-Injection.md)
 
   - [One Process to Rule Them All. Armature's Universal Dependency Resolution](https://github.com/Ed-Pavlov/Armature/wiki/One-Process-to-Rule-Them-All.-Armature's-Universal-Dependency-Resolution.md)
 
