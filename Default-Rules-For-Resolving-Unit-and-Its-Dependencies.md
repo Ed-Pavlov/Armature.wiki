@@ -14,8 +14,8 @@ private static Builder CreateBuilder()
                .UseBuildAction(
                 new TryInOrder                               // This build action calls nested build actions till a Unit be built
                 {
-                  new GetConstructorByInjectPoint(),         // Constructor marked with [Inject] attribute has more priority
-                  new GetConstructorWithMaxParametersCount() // Constructor with the largest number of parameters has less priority
+                  new GetConstructorByInjectPoint(null),         // Constructor marked with [Inject] attribute has higher priority
+                  new GetConstructorWithMaxParametersCount() // Constructor with the largest number of parameters has lower priority
                 },
                 BuildStage.Create),
 
@@ -34,7 +34,7 @@ private static Builder CreateBuilder()
 ```
 ### Stages
 `new Builder(BuildStage.Cache, BuildStage.Aware, BuildStage.Intercept, BuildStage.Initialize, BuildStage.Create)`
-Choose which stages of building units you need in your project. 
+Choose which stages of building units you need in your project.
 * Don't use injection into properties and methods? - Maybe you don't need the `Initialize` stage.
 * Don't use Armature to bind event sources and subscribers? - Maybe you don't need the `Intercept` stage.
 * Or maybe you need your own stage for you project specific actions?
@@ -46,8 +46,8 @@ new IfFirstUnit(new IsConstructor())
    .UseBuildAction(
       new TryInOrder                               // This build action calls nested build actions till a Unit be built
       {
-        new GetConstructorByInjectPoint(),         // Constructor marked with [Inject] attribute has more priority
-        new GetConstructorWithMaxParametersCount() // Constructor with the largest number of parameters has less priority
+        new GetConstructorByInjectPoint(null),         // Constructor marked with [Inject] attribute has higher priority
+        new GetConstructorWithMaxParametersCount() // Constructor with the largest number of parameters has lower priority
       }
 ```
 Whenever a Unit "constructor" is asked to be resolved, if there are no other rules with a bigger weight, this rule will be applied.
@@ -60,7 +60,7 @@ new IfFirstUnit(new IsParameterInfoArray())
 ```
 To obtain arguments for a constructor or a methods, Armature resolves the Unit with id `ParameterInfoArray`, and you can choose in which order those parameters should be resolved, in direct, revers, or maybe your own based on parameter types. It can be important when injecting objects controlling other objects lifetime, or loggers.
 
-### Parameter's argument 
+### Parameter's argument
 ```
 new IfFirstUnit(new IsParameterInfo())
    .UseBuildAction(
